@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/ryangarber/pacemaker/internal/model"
+	"github.com/ryangarber/pacemake/internal/model"
 )
 
 // Style is an ANSI SGR sequence.

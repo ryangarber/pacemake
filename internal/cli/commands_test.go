@@ -72,8 +72,8 @@ func TestInit(t *testing.T) {
 	t.Run("without target", func(t *testing.T) {
 		proj := filepath.Join(dir, "bare")
 		r := pm(t, proj, 0, "init")
-		has(t, "init", r.out, "✓ initialised "+filepath.Join(proj, ".pacemaker/config.yaml"), "next: pacemaker target add upstream")
-		has(t, ".gitignore", read(t, filepath.Join(proj, ".pacemaker/.gitignore")), "cache/")
+		has(t, "init", r.out, "✓ initialised "+filepath.Join(proj, ".pace/config.yaml"), "next: pacemake target add upstream")
+		has(t, ".gitignore", read(t, filepath.Join(proj, ".pace/.gitignore")), "cache/")
 		r = pm(t, proj, 0, "target", "list")
 		has(t, "target list", r.out, "no targets")
 	})
@@ -110,8 +110,8 @@ func TestInit(t *testing.T) {
 		proj := filepath.Join(dir, "bad")
 		r := pm(t, proj, 2, "init", filepath.Join(dir, "missing"))
 		has(t, "init", r.err, "is neither an existing directory nor a URL")
-		if _, err := os.Stat(filepath.Join(proj, ".pacemaker")); err == nil {
-			t.Error("a failed init should not create .pacemaker/")
+		if _, err := os.Stat(filepath.Join(proj, ".pace")); err == nil {
+			t.Error("a failed init should not create .pace/")
 		}
 	})
 
@@ -137,7 +137,7 @@ func TestLifecycle(t *testing.T) {
 
 	// accept needs a selection.
 	r = pm(t, proj, 2, "accept")
-	has(t, "accept", r.err, "error: name blocks to accept, use a filter, or pass --all", "pacemaker accept [BLOCK-GLOB...] [flags]")
+	has(t, "accept", r.err, "error: name blocks to accept, use a filter, or pass --all", "pacemake accept [BLOCK-GLOB...] [flags]")
 	r = pm(t, proj, 2, "accept", "nope")
 	has(t, "accept nope", r.err, "error: no links match nope")
 
@@ -146,7 +146,7 @@ func TestLifecycle(t *testing.T) {
 	if strings.TrimSpace(r.out) != "● new blk → upstream:lib/a.txt#L2-L3" {
 		t.Errorf("dry run output = %q", r.out)
 	}
-	if _, err := os.Stat(filepath.Join(proj, ".pacemaker/state.yaml")); err == nil {
+	if _, err := os.Stat(filepath.Join(proj, ".pace/state.yaml")); err == nil {
 		t.Error("--dry-run wrote state.yaml")
 	}
 
@@ -182,7 +182,7 @@ func TestLifecycle(t *testing.T) {
 	// Upstream drifts (and moves down a line).
 	write(t, filepath.Join(up, "lib/a.txt"), "zero\none\ntwo\nTHREE\nfour\n")
 	r = pm(t, proj, 0, "status")
-	has(t, "status drifted", r.out, "▲ 1 drifted", "upstream content changed since accepted", "hint: inspect drift with `pacemaker diff [block]`")
+	has(t, "status drifted", r.out, "▲ 1 drifted", "upstream content changed since accepted", "hint: inspect drift with `pacemake diff [block]`")
 	r = pm(t, proj, 1, "check")
 	has(t, "check drifted", r.out, "✗ check failed:", "drifted")
 
@@ -507,7 +507,7 @@ func TestMovedUpstream(t *testing.T) {
 		t.Fatalf("other after insert: %s", got)
 	}
 	r := pm(t, proj, 0, "status")
-	has(t, "status moved", r.out, "hint: `pacemaker accept --status moved --rewrite` updates stale line refs")
+	has(t, "status moved", r.out, "hint: `pacemake accept --status moved --rewrite` updates stale line refs")
 	pm(t, proj, 0, "check") // moved does not fail by default
 	r = pm(t, proj, 0, "diff")
 	has(t, "diff", r.out, "no upstream changes in the selected links")

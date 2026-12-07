@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	"github.com/ryangarber/pacemaker/internal/engine"
-	_ "github.com/ryangarber/pacemaker/internal/lang/dart"
-	_ "github.com/ryangarber/pacemaker/internal/lang/generic"
-	_ "github.com/ryangarber/pacemaker/internal/lang/javascript"
-	"github.com/ryangarber/pacemaker/internal/model"
+	"github.com/ryangarber/pacemake/internal/config"
+	"github.com/ryangarber/pacemake/internal/engine"
+	_ "github.com/ryangarber/pacemake/internal/lang/dart"
+	_ "github.com/ryangarber/pacemake/internal/lang/generic"
+	_ "github.com/ryangarber/pacemake/internal/lang/javascript"
+	"github.com/ryangarber/pacemake/internal/model"
 )
 
 func write(t *testing.T, path, content string) {
@@ -166,7 +166,7 @@ func TestLifecycle(t *testing.T) {
 	if tr.Totals.Files != 1 || tr.Totals.Waived == 0 || tr.Totals.Covered == 0 {
 		t.Errorf("unexpected coverage totals: %+v", tr.Totals)
 	}
-	if _, err := os.Stat(filepath.Join(proj, ".pacemaker/state.yaml")); err != nil {
+	if _, err := os.Stat(filepath.Join(proj, ".pace/state.yaml")); err != nil {
 		t.Fatal("state.yaml not written")
 	}
 

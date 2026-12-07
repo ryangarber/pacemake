@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
+	"github.com/ryangarber/pacemake/internal/lang"
 )
 
 func init() { lang.SetFallback(Module{}) }

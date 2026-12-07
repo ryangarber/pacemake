@@ -6,10 +6,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/marker"
-	"github.com/ryangarber/pacemaker/internal/ref"
-	"github.com/ryangarber/pacemaker/internal/source"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/marker"
+	"github.com/ryangarber/pacemake/internal/ref"
+	"github.com/ryangarber/pacemake/internal/source"
 )
 
 // Status of a link between a local block and an upstream reference.

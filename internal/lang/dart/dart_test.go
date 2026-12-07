@@ -3,7 +3,7 @@ package dart
 import (
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
+	"github.com/ryangarber/pacemake/internal/lang"
 )
 
 const src = `import 'package:x/x.dart';

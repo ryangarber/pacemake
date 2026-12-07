@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/marker"
-	"github.com/ryangarber/pacemaker/internal/model"
-	"github.com/ryangarber/pacemaker/internal/ref"
-	"github.com/ryangarber/pacemaker/internal/report"
-	"github.com/ryangarber/pacemaker/internal/source"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/marker"
+	"github.com/ryangarber/pacemake/internal/model"
+	"github.com/ryangarber/pacemake/internal/ref"
+	"github.com/ryangarber/pacemake/internal/report"
+	"github.com/ryangarber/pacemake/internal/source"
 )
 
 // fixture builds a report exercising every section a renderer can emit:

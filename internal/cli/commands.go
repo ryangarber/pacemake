@@ -10,14 +10,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	"github.com/ryangarber/pacemaker/internal/engine"
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/model"
-	"github.com/ryangarber/pacemaker/internal/report"
-	"github.com/ryangarber/pacemaker/internal/report/text"
-	"github.com/ryangarber/pacemaker/internal/source"
-	tu "github.com/ryangarber/pacemaker/internal/textutil"
+	"github.com/ryangarber/pacemake/internal/config"
+	"github.com/ryangarber/pacemake/internal/engine"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/model"
+	"github.com/ryangarber/pacemake/internal/report"
+	"github.com/ryangarber/pacemake/internal/report/text"
+	"github.com/ryangarber/pacemake/internal/source"
+	tu "github.com/ryangarber/pacemake/internal/textutil"
 )
 
 const markerHelp = `
@@ -34,11 +34,11 @@ Annotate local code with markers inside any comment syntax:
   // @pace:note error codes intentionally kept at v1  (shown in reports)
 
 References: [target:]path[#L10-L42 | #Symbol.name]. Symbols are resolved by
-language modules (see ` + "`pacemaker modules`" + `).`
+language modules (see ` + "`pacemake modules`" + `).`
 
 func rootCommand() *Command {
 	return &Command{
-		Name:  "pacemaker",
+		Name:  "pacemake",
 		Short: "keep ported code in step with the repository it came from",
 		Long:  markerHelp,
 		Sub: []*Command{
@@ -56,7 +56,7 @@ func initCmd() *Command {
 	var inc, exc multi
 	var force bool
 	return &Command{
-		Name: "init", Args: "[TARGET-URL-OR-PATH]", Short: "create .pacemaker/ in the current directory",
+		Name: "init", Args: "[TARGET-URL-OR-PATH]", Short: "create .pace/ in the current directory",
 		Flags: func(fs *flag.FlagSet) {
 			fs.StringVar(&name, "name", "upstream", "name for the target")
 			fs.StringVar(&rev, "rev", "", "branch, tag or commit to track")
@@ -91,12 +91,12 @@ func initCmd() *Command {
 			}
 			fmt.Fprintf(c.Out, "%s initialised %s\n", c.P.S("✓", tu.Green), c.P.S(config.Path(root), tu.Bold))
 			if len(args) == 0 {
-				fmt.Fprintf(c.Out, "  next: %s\n", c.P.S("pacemaker target add upstream <url-or-path>", tu.Cyan))
+				fmt.Fprintf(c.Out, "  next: %s\n", c.P.S("pacemake target add upstream <url-or-path>", tu.Cyan))
 			} else {
 				fmt.Fprintf(c.Out, "  target %s → %s\n", c.P.S(name, tu.Cyan), args[0])
 			}
 			fmt.Fprintf(c.Out, "  then annotate code with %s and run %s\n",
-				c.P.S("// @pace:begin <id> <path>#L1-L20", tu.Cyan), c.P.S("pacemaker status", tu.Cyan))
+				c.P.S("// @pace:begin <id> <path>#L1-L20", tu.Cyan), c.P.S("pacemake status", tu.Cyan))
 			return nil
 		},
 	}
@@ -170,22 +170,22 @@ func statusCmd() *Command {
 func hints(c *Ctx, r *model.Report) {
 	var h []string
 	if r.Counts[model.New] > 0 {
-		h = append(h, "review new links, then `pacemaker accept <block>` (or --status new)")
+		h = append(h, "review new links, then `pacemake accept <block>` (or --status new)")
 	}
 	if r.Counts[model.Drifted] > 0 {
-		h = append(h, "inspect drift with `pacemaker diff [block]`; accept once aligned")
+		h = append(h, "inspect drift with `pacemake diff [block]`; accept once aligned")
 	}
 	if r.Counts[model.Moved] > 0 {
-		h = append(h, "`pacemaker accept --status moved --rewrite` updates stale line refs")
+		h = append(h, "`pacemake accept --status moved --rewrite` updates stale line refs")
 	}
 	if r.Counts[model.Cosmetic] > 0 {
-		h = append(h, "cosmetic changes can be accepted with `pacemaker accept --status cosmetic`")
+		h = append(h, "cosmetic changes can be accepted with `pacemake accept --status cosmetic`")
 	}
 	if r.TodoStats.NeedsReview > 0 {
-		h = append(h, "some todos sit in blocks that changed upstream: `pacemaker todo --review`")
+		h = append(h, "some todos sit in blocks that changed upstream: `pacemake todo --review`")
 	}
 	if r.TodoStats.Stale > 0 {
-		h = append(h, "some todo/note refs no longer resolve upstream: `pacemaker todo --stale`")
+		h = append(h, "some todo/note refs no longer resolve upstream: `pacemake todo --stale`")
 	}
 	if len(h) == 0 && len(r.Problems) == 0 {
 		fmt.Fprintf(c.Out, "\n%s\n", c.P.S("✓ everything is in step with upstream", tu.Green))
@@ -354,8 +354,8 @@ func acceptCmd() *Command {
 		Name: "accept", Args: "[BLOCK-GLOB...]",
 		Short: "record current upstream as the aligned baseline",
 		Long: `Accept marks the selected links as aligned with upstream as it is now:
-the upstream block is snapshotted into .pacemaker/snapshots and its hashes are
-written to .pacemaker/state.yaml. Use it after adding a marker, and after you
+the upstream block is snapshotted into .pace/snapshots and its hashes are
+written to .pace/state.yaml. Use it after adding a marker, and after you
 have ported an upstream change.`,
 		Flags: func(fs *flag.FlagSet) {
 			f.flags(fs)
@@ -808,7 +808,7 @@ func reportCmd() *Command {
 	return &Command{
 		Name: "report", Short: "write a report (markdown, html, json, text, ...)",
 		Flags: func(fs *flag.FlagSet) {
-			fs.StringVar(&format, "format", "", "report format (see `pacemaker modules`); inferred from -o")
+			fs.StringVar(&format, "format", "", "report format (see `pacemake modules`); inferred from -o")
 			fs.StringVar(&out, "o", "", "output file (default stdout)")
 			fs.BoolVar(&all, "all", false, "include ok links")
 			fs.BoolVar(&noDiff, "no-diff", false, "omit diffs")
@@ -956,7 +956,7 @@ func versionCmd() *Command {
 	return &Command{
 		Name: "version", Short: "print version",
 		Run: func(c *Ctx, _ *flag.FlagSet, _ []string) error {
-			fmt.Fprintln(c.Out, "pacemaker", Version)
+			fmt.Fprintln(c.Out, "pacemake", Version)
 			return nil
 		},
 	}

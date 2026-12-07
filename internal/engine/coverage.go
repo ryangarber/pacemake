@@ -3,10 +3,10 @@ package engine
 import (
 	"sort"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/marker"
-	"github.com/ryangarber/pacemaker/internal/model"
-	"github.com/ryangarber/pacemaker/internal/ref"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/marker"
+	"github.com/ryangarber/pacemake/internal/model"
+	"github.com/ryangarber/pacemake/internal/ref"
 )
 
 // coverage computes line and symbol coverage for one target.

@@ -1,4 +1,4 @@
-// Package marker finds pacemaker annotations in source files.
+// Package marker finds pacemake annotations in source files.
 //
 // Markers are language agnostic: they are recognised anywhere on a line, so
 // they work inside any comment syntax (//, #, --, <!-- -->, /* */, ...).
@@ -27,7 +27,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/ref"
+	"github.com/ryangarber/pacemake/internal/ref"
 )
 
 // Kind of block.

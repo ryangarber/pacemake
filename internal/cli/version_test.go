@@ -8,7 +8,7 @@ import (
 func TestResolveVersion(t *testing.T) {
 	info := func(v string) func() (*debug.BuildInfo, bool) {
 		return func() (*debug.BuildInfo, bool) {
-			return &debug.BuildInfo{Main: debug.Module{Path: "github.com/ryangarber/pacemaker", Version: v}}, true
+			return &debug.BuildInfo{Main: debug.Module{Path: "github.com/ryangarber/pacemake", Version: v}}, true
 		}
 	}
 	none := func() (*debug.BuildInfo, bool) { return nil, false }

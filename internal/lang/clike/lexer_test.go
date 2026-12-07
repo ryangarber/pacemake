@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/lang/clike"
-	"github.com/ryangarber/pacemaker/internal/lang/dart"
-	"github.com/ryangarber/pacemaker/internal/lang/javascript"
+	"github.com/ryangarber/pacemake/internal/lang/clike"
+	"github.com/ryangarber/pacemake/internal/lang/dart"
+	"github.com/ryangarber/pacemake/internal/lang/javascript"
 )
 
 var kindNames = map[clike.TokKind]string{

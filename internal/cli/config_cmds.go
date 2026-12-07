@@ -10,8 +10,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	tu "github.com/ryangarber/pacemaker/internal/textutil"
+	"github.com/ryangarber/pacemake/internal/config"
+	tu "github.com/ryangarber/pacemake/internal/textutil"
 )
 
 // withConfig loads the project config, runs fn, and saves if fn returns save=true.
@@ -43,7 +43,7 @@ func ok(c *Ctx, f string, a ...any) {
 
 func configCmd() *Command {
 	return &Command{
-		Name: "config", Short: "view and edit .pacemaker/config.yaml",
+		Name: "config", Short: "view and edit .pace/config.yaml",
 		Long: `Keys are dotted paths into the YAML, e.g.:
   drift.cosmetic            ok | warn | fail
   drift.fail_on             list of statuses that fail ` + "`check`" + `
@@ -53,7 +53,7 @@ func configCmd() *Command {
   report.format             default report format
   local.exclude             local paths never scanned for markers
   targets.<name>.rev        branch/tag/commit to track
-List values accept comma-separated input: ` + "`pacemaker config set drift.fail_on drifted,missing`",
+List values accept comma-separated input: ` + "`pacemake config set drift.fail_on drifted,missing`",
 		Sub: []*Command{
 			{Name: "show", Short: "print the effective configuration", Run: func(c *Ctx, _ *flag.FlagSet, _ []string) error {
 				return withConfig(c, func(_ string, cfg *config.Config) (bool, error) {
@@ -157,7 +157,7 @@ func targetCmd() *Command {
 			{Name: "list", Aliases: []string{"ls"}, Short: "list targets", Run: func(c *Ctx, _ *flag.FlagSet, _ []string) error {
 				return withConfig(c, func(_ string, cfg *config.Config) (bool, error) {
 					if len(cfg.Targets) == 0 {
-						fmt.Fprintln(c.Out, c.P.S("no targets — add one with `pacemaker target add NAME URL|PATH`", tu.Gray))
+						fmt.Fprintln(c.Out, c.P.S("no targets — add one with `pacemake target add NAME URL|PATH`", tu.Gray))
 						return false, nil
 					}
 					t := tu.Table{Header: []string{"", "NAME", "KIND", "LOCATION", "REV", "INCLUDE", "EXCLUDE"}}

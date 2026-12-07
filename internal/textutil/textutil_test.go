@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/model"
+	"github.com/ryangarber/pacemake/internal/model"
 )
 
 var (

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
+	"github.com/ryangarber/pacemake/internal/lang"
 )
 
 func TestRegistersAsFallback(t *testing.T) {

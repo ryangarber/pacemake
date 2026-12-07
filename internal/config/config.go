@@ -1,4 +1,4 @@
-// Package config loads and saves .pacemaker/config.yaml and supports generic
+// Package config loads and saves .pace/config.yaml and supports generic
 // dotted-key get/set for the config CLI.
 package config
 
@@ -13,12 +13,12 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ryangarber/pacemaker/internal/glob"
-	"github.com/ryangarber/pacemaker/internal/source"
+	"github.com/ryangarber/pacemake/internal/glob"
+	"github.com/ryangarber/pacemake/internal/source"
 )
 
 const (
-	Dir        = ".pacemaker"
+	Dir        = ".pace"
 	File       = "config.yaml"
 	StateFile  = "state.yaml"
 	SnapDir    = "snapshots"
@@ -61,7 +61,7 @@ type Drift struct {
 	// Cosmetic is how formatting/comment-only upstream changes are treated:
 	// "ok" (ignore), "warn" (report, don't fail), or "fail".
 	Cosmetic string `yaml:"cosmetic" json:"cosmetic"`
-	// FailOn lists statuses that make `pacemaker check` exit non-zero.
+	// FailOn lists statuses that make `pacemake check` exit non-zero.
 	FailOn []string `yaml:"fail_on" json:"fail_on"`
 	// Context lines in rendered diffs.
 	Context int `yaml:"context" json:"context"`
@@ -69,7 +69,7 @@ type Drift struct {
 	MaxCommits int `yaml:"max_commits" json:"max_commits"`
 }
 
-// Todo configures how @pace:todo annotations affect `pacemaker check`.
+// Todo configures how @pace:todo annotations affect `pacemake check`.
 type Todo struct {
 	// FailOn lists conditions that make `check` fail: a priority (blocker,
 	// high, normal, low), "any" (any open todo), "stale" (a todo/note whose
@@ -106,7 +106,7 @@ func Default() *Config {
 		Version: CurVersion,
 		Marker:  "@pace",
 		Local: Filter{
-			Exclude: []string{".git/", ".pacemaker/", "node_modules/", "build/", "dist/", ".dart_tool/", "vendor/"},
+			Exclude: []string{".git/", ".pace/", "node_modules/", "build/", "dist/", ".dart_tool/", "vendor/"},
 		},
 		Targets: map[string]Target{},
 		Drift: Drift{
@@ -120,7 +120,7 @@ func Default() *Config {
 	}
 }
 
-// Find walks up from dir to locate a project root containing .pacemaker/.
+// Find walks up from dir to locate a project root containing .pace/.
 func Find(dir string) (string, error) {
 	dir, _ = filepath.Abs(dir)
 	for {
@@ -129,7 +129,7 @@ func Find(dir string) (string, error) {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", errors.New("no .pacemaker/config.yaml found (run `pacemaker init`)")
+			return "", errors.New("no .pace/config.yaml found (run `pacemake init`)")
 		}
 		dir = parent
 	}
@@ -190,8 +190,8 @@ func (c *Config) Save(root string) error {
 		return err
 	}
 	var buf bytes.Buffer
-	buf.WriteString("# pacemaker configuration — https://github.com/ryangarber/pacemaker\n")
-	buf.WriteString("# Edit by hand or with `pacemaker config set <key> <value>`.\n")
+	buf.WriteString("# pacemake configuration — https://github.com/ryangarber/pacemake\n")
+	buf.WriteString("# Edit by hand or with `pacemake config set <key> <value>`.\n")
 	enc := yaml.NewEncoder(&buf)
 	enc.SetIndent(2)
 	if err := enc.Encode(c); err != nil {

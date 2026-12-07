@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/diff"
-	"github.com/ryangarber/pacemaker/internal/lang"
+	"github.com/ryangarber/pacemake/internal/diff"
+	"github.com/ryangarber/pacemake/internal/lang"
 )
 
 // Decl is a recovered declaration with its token slice (for comparisons).

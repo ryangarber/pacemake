@@ -33,7 +33,7 @@ func TestDefaultIsValid(t *testing.T) {
 	if c.Targets == nil || c.Todo.FailOn == nil {
 		t.Errorf("default maps/slices should be non-nil: %+v", c)
 	}
-	for _, ex := range []string{".git/", ".pacemaker/", "node_modules/"} {
+	for _, ex := range []string{".git/", ".pace/", "node_modules/"} {
 		found := false
 		for _, e := range c.Local.Exclude {
 			found = found || e == ex
@@ -86,13 +86,13 @@ func TestFind(t *testing.T) {
 		}
 	}
 
-	// A .pacemaker directory without config.yaml (or with config.yaml as a
+	// A .pace directory without config.yaml (or with config.yaml as a
 	// directory) is not a project root.
 	other := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(other, Dir, File), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Find(other); err == nil || !strings.Contains(err.Error(), "pacemaker init") {
+	if _, err := Find(other); err == nil || !strings.Contains(err.Error(), "pacemake init") {
 		t.Errorf("Find without config: err = %v", err)
 	}
 }
@@ -205,7 +205,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(string(b), "# pacemaker configuration") {
+	if !strings.HasPrefix(string(b), "# pacemake configuration") {
 		t.Errorf("missing header comment:\n%s", b)
 	}
 	if !strings.Contains(string(b), "\n  up:\n") {

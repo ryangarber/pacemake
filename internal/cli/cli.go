@@ -1,4 +1,4 @@
-// Package cli implements the pacemaker command-line interface.
+// Package cli implements the pacemake command-line interface.
 package cli
 
 import (
@@ -12,13 +12,13 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	"github.com/ryangarber/pacemaker/internal/engine"
-	tu "github.com/ryangarber/pacemaker/internal/textutil"
+	"github.com/ryangarber/pacemake/internal/config"
+	"github.com/ryangarber/pacemake/internal/engine"
+	tu "github.com/ryangarber/pacemake/internal/textutil"
 )
 
 // Version is set at build time via -ldflags. Without it (`go install
-// github.com/ryangarber/pacemaker@v0.1.0`, `go build` in a checkout) it falls
+// github.com/ryangarber/pacemake@v0.1.0`, `go build` in a checkout) it falls
 // back to the main module's version from the build info, and to "dev" when
 // that is unknown too.
 var Version = "dev"
@@ -156,7 +156,7 @@ func Main(args []string, stdout, stderr *os.File) int {
 	root := rootCommand()
 
 	// Global flags (must precede the command).
-	g := flag.NewFlagSet("pacemaker", flag.ContinueOnError)
+	g := flag.NewFlagSet("pacemake", flag.ContinueOnError)
 	g.SetOutput(io.Discard)
 	g.StringVar(&c.Root, "C", "", "")
 	g.StringVar(&c.Root, "root", "", "")
@@ -164,11 +164,11 @@ func Main(args []string, stdout, stderr *os.File) int {
 	color := g.Bool("color", false, "")
 	g.BoolVar(&c.NoFetch, "offline", false, "")
 	g.BoolVar(&c.Verbose, "v", false, "")
-	if err := g.Parse(args); errors.Is(err, flag.ErrHelp) { // pacemaker -h / --help
-		printHelp(c, root, []string{"pacemaker"})
+	if err := g.Parse(args); errors.Is(err, flag.ErrHelp) { // pacemake -h / --help
+		printHelp(c, root, []string{"pacemake"})
 		return 0
 	} else if err != nil {
-		fmt.Fprintln(stderr, "pacemaker:", err)
+		fmt.Fprintln(stderr, "pacemake:", err)
 		return 2
 	}
 	if *noColor {
@@ -179,7 +179,7 @@ func Main(args []string, stdout, stderr *os.File) int {
 	}
 	args = g.Args()
 
-	cmd, chain := root, []string{"pacemaker"}
+	cmd, chain := root, []string{"pacemake"}
 	for len(args) > 0 {
 		if args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 			if args[0] == "help" && len(args) > 1 {
@@ -201,7 +201,7 @@ func Main(args []string, stdout, stderr *os.File) int {
 	}
 	if cmd.Run == nil {
 		if len(args) > 0 {
-			fmt.Fprintf(stderr, "pacemaker: unknown command %q\n\n", strings.Join(append(chain[1:], args[0]), " "))
+			fmt.Fprintf(stderr, "pacemake: unknown command %q\n\n", strings.Join(append(chain[1:], args[0]), " "))
 		}
 		printHelp(c, cmd, chain)
 		if len(args) > 0 {
@@ -307,7 +307,7 @@ func printHelp(c *Ctx, cmd *Command, chain []string) {
 		fmt.Fprintln(w, "  --offline        never clone/fetch remote targets automatically")
 		fmt.Fprintln(w, "  --no-color       disable colors (also honours NO_COLOR)")
 		fmt.Fprintln(w, "  --color          force colors")
-		fmt.Fprintf(w, "\nRun %s for details on a command.\n", p.S("pacemaker help <command>", tu.Bold))
+		fmt.Fprintf(w, "\nRun %s for details on a command.\n", p.S("pacemake help <command>", tu.Bold))
 	}
 }
 

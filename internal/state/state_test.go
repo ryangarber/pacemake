@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	"github.com/ryangarber/pacemaker/internal/ref"
+	"github.com/ryangarber/pacemake/internal/config"
+	"github.com/ryangarber/pacemake/internal/ref"
 )
 
 func statePath(root string) string { return filepath.Join(root, config.Dir, config.StateFile) }
@@ -134,7 +134,7 @@ func TestPutGetSaveLoadRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(raw)
-	if !strings.HasPrefix(text, "# pacemaker state") {
+	if !strings.HasPrefix(text, "# pacemake state") {
 		t.Errorf("missing header:\n%s", text)
 	}
 	// Refs are sorted within a block, ranges are written in flow style and

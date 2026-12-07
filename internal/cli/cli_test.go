@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/ryangarber/pacemaker/internal/lang/generic"
-	_ "github.com/ryangarber/pacemaker/internal/report/html"
-	_ "github.com/ryangarber/pacemaker/internal/report/jsonfmt"
-	_ "github.com/ryangarber/pacemaker/internal/report/markdown"
+	_ "github.com/ryangarber/pacemake/internal/lang/generic"
+	_ "github.com/ryangarber/pacemake/internal/report/html"
+	_ "github.com/ryangarber/pacemake/internal/report/jsonfmt"
+	_ "github.com/ryangarber/pacemake/internal/report/markdown"
 )
 
 // result is the outcome of one CLI invocation.
@@ -53,7 +53,7 @@ func must(t *testing.T, want int, args ...string) result {
 	t.Helper()
 	r := run(t, args...)
 	if r.code != want {
-		t.Fatalf("pacemaker %s: exit %d, want %d\nstdout:\n%s\nstderr:\n%s", strings.Join(args, " "), r.code, want, r.out, r.err)
+		t.Fatalf("pacemake %s: exit %d, want %d\nstdout:\n%s\nstderr:\n%s", strings.Join(args, " "), r.code, want, r.out, r.err)
 	}
 	return r
 }
@@ -110,37 +110,37 @@ func TestMainDispatch(t *testing.T) {
 		skip     string
 	}{
 		{name: "no args prints root help", args: nil, code: 0,
-			out: []string{"pacemaker — keep ported code", "Usage:\n  pacemaker <command>", "Global flags:", "@pace:begin"}},
+			out: []string{"pacemake — keep ported code", "Usage:\n  pacemake <command>", "Global flags:", "@pace:begin"}},
 		{name: "help", args: []string{"help"}, code: 0, out: []string{"Commands:", "status", "version"}},
 		{name: "--help", args: []string{"--help"}, code: 0, out: []string{"Commands:"}},
 		{name: "-h", args: []string{"-h"}, code: 0, out: []string{"Commands:"}},
 		{name: "help after global flag", args: []string{"--offline", "help"}, code: 0, out: []string{"Commands:"}},
 		{name: "help for nested command", args: []string{"help", "target", "add"}, code: 0,
-			out:    []string{"pacemaker target add — add a target", "pacemaker target add NAME URL|PATH [flags]", "--default", "--include VALUE", "--rev STRING"},
+			out:    []string{"pacemake target add — add a target", "pacemake target add NAME URL|PATH [flags]", "--default", "--include VALUE", "--rev STRING"},
 			notOut: []string{"Global flags:"}},
-		{name: "command -h", args: []string{"status", "-h"}, code: 0, out: []string{"pacemaker status — summarise drift", "--all", "--target VALUE"}},
-		{name: "flag help after positional", args: []string{"ls", "blk", "--help"}, code: 0, out: []string{"pacemaker ls — list links", "--json"}},
-		{name: "alias resolves", args: []string{"help", "st"}, code: 0, out: []string{"pacemaker status —"}},
+		{name: "command -h", args: []string{"status", "-h"}, code: 0, out: []string{"pacemake status — summarise drift", "--all", "--target VALUE"}},
+		{name: "flag help after positional", args: []string{"ls", "blk", "--help"}, code: 0, out: []string{"pacemake ls — list links", "--json"}},
+		{name: "alias resolves", args: []string{"help", "st"}, code: 0, out: []string{"pacemake status —"}},
 		{name: "group without subcommand prints help", args: []string{"target"}, code: 0,
-			out: []string{"pacemaker target <command>", "add", "default", "list", "rm", "set"}},
+			out: []string{"pacemake target <command>", "add", "default", "list", "rm", "set"}},
 		// The error goes to stderr; the help that follows it goes to stdout.
 		{name: "unknown command", args: []string{"bogus"}, code: 2,
-			err: []string{`pacemaker: unknown command "bogus"`}, out: []string{"Usage:\n  pacemaker <command>"}},
+			err: []string{`pacemake: unknown command "bogus"`}, out: []string{"Usage:\n  pacemake <command>"}},
 		{name: "unknown subcommand", args: []string{"target", "bogus"}, code: 2,
-			err: []string{`pacemaker: unknown command "target bogus"`}, out: []string{"pacemaker target <command>"}},
+			err: []string{`pacemake: unknown command "target bogus"`}, out: []string{"pacemake target <command>"}},
 		{name: "unknown global flag", args: []string{"--bogus", "status"}, code: 2,
-			err: []string{"pacemaker: flag provided but not defined: -bogus"}, emptyOut: true},
+			err: []string{"pacemake: flag provided but not defined: -bogus"}, emptyOut: true},
 		{name: "unknown command flag prints usage", args: []string{"status", "--bogus"}, code: 2,
-			err: []string{"error: flag provided but not defined: -bogus", "pacemaker status [flags]"}, emptyOut: true},
+			err: []string{"error: flag provided but not defined: -bogus", "pacemake status [flags]"}, emptyOut: true},
 		{name: "bad flag value has no usage", args: []string{"coverage", "--limit", "x"}, code: 2,
 			err: []string{`error: invalid value "x" for flag -limit`}},
 		{name: "usage error prints usage", args: []string{"-C", empty, "show"}, code: 2,
-			err: []string{"error: show needs at least one block id or glob", "pacemaker show BLOCK-GLOB... [flags]"}},
+			err: []string{"error: show needs at least one block id or glob", "pacemake show BLOCK-GLOB... [flags]"}},
 		{name: "no project", args: []string{"-C", empty, "status"}, code: 2,
-			err: []string{"error: no .pacemaker/config.yaml found (run `pacemaker init`)"}},
+			err: []string{"error: no .pace/config.yaml found (run `pacemake init`)"}},
 		{name: "--root is -C", args: []string{"--root", empty, "config", "path"}, code: 2,
-			err: []string{"no .pacemaker/config.yaml found"}},
-		{name: "version", args: []string{"version"}, code: 0, out: []string{"pacemaker " + Version + "\n"}, emptyErr: true},
+			err: []string{"no .pace/config.yaml found"}},
+		{name: "version", args: []string{"version"}, code: 0, out: []string{"pacemake " + Version + "\n"}, emptyErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -168,7 +168,7 @@ func TestVersionVariable(t *testing.T) {
 	old := Version
 	Version = "1.2.3"
 	defer func() { Version = old }()
-	if r := must(t, 0, "version"); r.out != "pacemaker 1.2.3\n" {
+	if r := must(t, 0, "version"); r.out != "pacemake 1.2.3\n" {
 		t.Errorf("version output = %q", r.out)
 	}
 }
@@ -216,7 +216,7 @@ func TestEveryCommandHasHelp(t *testing.T) {
 			ch := append(append([]string(nil), chain...), s.Name)
 			t.Run(strings.Join(ch, "_"), func(t *testing.T) {
 				r := must(t, 0, append([]string{"help"}, ch...)...)
-				has(t, "help", r.out, "pacemaker "+strings.Join(ch, " ")+" — "+s.Short, "Usage:")
+				has(t, "help", r.out, "pacemake "+strings.Join(ch, " ")+" — "+s.Short, "Usage:")
 			})
 			walk(ch, s)
 		}
@@ -358,7 +358,7 @@ func TestListHelpers(t *testing.T) {
 	if got := remove(xs, "a"); !reflect.DeepEqual(got, []string{"b"}) {
 		t.Errorf("remove = %q", got)
 	}
-	if got := cacheDirFor("/p/", "up"); got != "/p/.pacemaker/cache/repos/up" {
+	if got := cacheDirFor("/p/", "up"); got != "/p/.pace/cache/repos/up" {
 		t.Errorf("cacheDirFor = %q", got)
 	}
 }

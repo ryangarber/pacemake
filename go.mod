@@ -1,4 +1,4 @@
-module github.com/ryangarber/pacemaker
+module github.com/ryangarber/pacemake
 
 go 1.27.1
 

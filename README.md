@@ -1,8 +1,8 @@
-# pacemaker
+# pacemake
 
 Keep ported code in step with the repository it came from.
 
-pacemaker maps blocks of your code to blocks of code in a **target** (upstream) repository
+pacemake maps blocks of your code to blocks of code in a **target** (upstream) repository
 using source-map-like comments. It tracks how much of the target you've covered, and tells you
 when the target changes in ways that make your port stale.
 
@@ -13,7 +13,7 @@ export async function login(user: string, pass: string) { ... }
 ```
 
 ```
-$ pacemaker status
+$ pacemake status
 links  ▲ 2 drifted  ·  ≈ 1 cosmetic  ·  ↪ 1 moved  ·  ✓ 1 ok
 target upstream ../upstream @a2e0b9087c
         ██████████████▒░░░░░░░░░  64.0% lines   44.4% symbols (4/9)  2/2 files touched
@@ -28,8 +28,8 @@ STATUS      BLOCK        UPSTREAM                                      LOCAL    
 ## Install
 
 ```sh
-go install github.com/ryangarber/pacemaker@latest
-# or: go build -o pacemaker .
+go install github.com/ryangarber/pacemake@latest
+# or: go build -o pacemake .
 ```
 
 Requires `git` on `PATH` for git-backed targets (plain directories work without it).
@@ -37,17 +37,17 @@ Requires `git` on `PATH` for git-backed targets (plain directories work without 
 ## Quick start
 
 ```sh
-pacemaker init https://github.com/acme/sdk-dart.git --include 'lib/**' --exclude '*.g.dart'
+pacemake init https://github.com/acme/sdk-dart.git --include 'lib/**' --exclude '*.g.dart'
 # ...add markers to your code...
-pacemaker status            # what's new / drifted / covered
-pacemaker accept --all      # record the current upstream as the baseline
-git add .pacemaker && git commit -m "pacemaker baseline"
+pacemake status            # what's new / drifted / covered
+pacemake accept --all      # record the current upstream as the baseline
+git add .pace && git commit -m "pacemake baseline"
 
 # later
-pacemaker fetch             # update remote targets
-pacemaker diff              # upstream changes since you last aligned, with semantic analysis
-pacemaker accept auth.login # after porting the change
-pacemaker check             # CI gate (exit 1 if anything needs attention)
+pacemake fetch             # update remote targets
+pacemake diff              # upstream changes since you last aligned, with semantic analysis
+pacemake accept auth.login # after porting the change
+pacemake check             # CI gate (exit 1 if anything needs attention)
 ```
 
 ## Markers
@@ -91,9 +91,9 @@ export async function login(user: string, pass: string) {
   (the gap may have been closed, renamed or removed upstream). Uncovered upstream symbols referenced by a todo are
   shown as **planned** in coverage reports, which separates known gaps from ones nobody has noticed.
 * Todos appear in `status`, `show`, `scan`, `coverage --symbols`, `tree`, and every report format (text, Markdown,
-  HTML, JSON). `pacemaker todo` lists and filters them.
+  HTML, JSON). `pacemake todo` lists and filters them.
 * By default todos never fail `check`. Opt in with `todo.fail_on`, for example
-  `pacemaker config set todo.fail_on blocker,stale`. Accepted values are a priority, `any`, `stale`, and `review`.
+  `pacemake config set todo.fail_on blocker,stale`. Accepted values are a priority, `any`, `stale`, and `review`.
 
 ### References
 
@@ -112,7 +112,7 @@ export async function login(user: string, pass: string) {
 | `ok` | Upstream block is byte-identical to what you accepted |
 | `moved` | Same content, new location — `accept --rewrite` updates the marker's line numbers / path |
 | `cosmetic` | Only formatting/comments changed (per the language module's normaliser) |
-| `drifted` | Upstream content changed — see `pacemaker diff` |
+| `drifted` | Upstream content changed — see `pacemake diff` |
 | `missing` | File, symbol or lines are gone (renamed symbols are detected and suggested) |
 | `new` | Never accepted |
 | `error` | Target unavailable, or symbol refs into a language without a symbol module |
@@ -123,7 +123,7 @@ Each link also reports whether the **local** block was edited since the last acc
 
 | Command | |
 |---|---|
-| `init [URL\|PATH]` | Create `.pacemaker/` (`--name`, `--rev`, `--include`, `--exclude`) |
+| `init [URL\|PATH]` | Create `.pace/` (`--name`, `--rev`, `--include`, `--exclude`) |
 | `status` | Summary, coverage bars, and links needing attention (`--all` for everything) |
 | `ls [GLOB]` | Filterable list (`--status`, `--target`, `--block`, `--file`, `--json`) |
 | `show GLOB` | Everything about a block: baselines, ranges, findings, commits, diff |
@@ -147,7 +147,7 @@ Global flags: `-C DIR`, `--offline`, `--no-color` / `--color` (honours `NO_COLOR
 ## Files
 
 ```
-.pacemaker/
+.pace/
   config.yaml          # targets, filters, drift policy       (commit)
   state.yaml           # accepted baselines: hashes, ranges, revisions (commit)
   snapshots/<block>/…  # upstream content as accepted, plaintext   (commit)

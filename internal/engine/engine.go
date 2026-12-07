@@ -16,14 +16,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ryangarber/pacemaker/internal/config"
-	"github.com/ryangarber/pacemaker/internal/diff"
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/marker"
-	"github.com/ryangarber/pacemaker/internal/model"
-	"github.com/ryangarber/pacemaker/internal/ref"
-	"github.com/ryangarber/pacemaker/internal/source"
-	"github.com/ryangarber/pacemaker/internal/state"
+	"github.com/ryangarber/pacemake/internal/config"
+	"github.com/ryangarber/pacemake/internal/diff"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/marker"
+	"github.com/ryangarber/pacemake/internal/model"
+	"github.com/ryangarber/pacemake/internal/ref"
+	"github.com/ryangarber/pacemake/internal/source"
+	"github.com/ryangarber/pacemake/internal/state"
 )
 
 // Engine performs analysis for one project.
@@ -278,7 +278,7 @@ func (e *Engine) Analyze(opts Options) (*model.Report, error) {
 		Problems:  probs,
 	}
 	if rep.Title == "" {
-		rep.Title = "pacemaker report — " + rep.Project
+		rep.Title = "pacemake report — " + rep.Project
 	}
 	e.ctx = nil
 	for _, b := range blocks {

@@ -76,7 +76,7 @@ func Open(spec Spec, projectRoot, cacheRoot string, autoFetch bool, log io.Write
 		dir := CacheDir(cacheRoot, spec.Name)
 		if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
 			if !autoFetch {
-				return nil, fmt.Errorf("target %q is not fetched yet; run `pacemaker fetch`", spec.Name)
+				return nil, fmt.Errorf("target %q is not fetched yet; run `pacemake fetch`", spec.Name)
 			}
 			if err := Fetch(spec, projectRoot, cacheRoot, log); err != nil {
 				return nil, err
@@ -296,7 +296,7 @@ func (r *repo) ListFiles() ([]string, error) {
 			if err != nil {
 				return nil
 			}
-			if d.IsDir() && (d.Name() == ".git" || d.Name() == ".pacemaker") {
+			if d.IsDir() && (d.Name() == ".git" || d.Name() == ".pace") {
 				return filepath.SkipDir
 			}
 			if d.Type().IsRegular() {

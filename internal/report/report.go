@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ryangarber/pacemaker/internal/model"
+	"github.com/ryangarber/pacemake/internal/model"
 )
 
 // Options affect how much detail renderers include.

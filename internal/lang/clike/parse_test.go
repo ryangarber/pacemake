@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/lang/clike"
-	"github.com/ryangarber/pacemaker/internal/lang/javascript"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/lang/clike"
+	"github.com/ryangarber/pacemake/internal/lang/javascript"
 )
 
 // symbols lexes and parses src as JavaScript, returning name → symbol and how

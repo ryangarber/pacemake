@@ -128,8 +128,8 @@ func TestOpenPlainDirectory(t *testing.T) {
 	writeFile(t, up, "lib/a.dart", "alpha\n")
 	writeFile(t, up, "b.txt", "beta\n")
 	writeFile(t, up, ".git/config", "ignored\n") // not a real repo, but skipped
-	writeFile(t, up, ".pacemaker/state.yaml", "ignored\n")
-	writeFile(t, up, "deep/.pacemaker/x", "ignored\n")
+	writeFile(t, up, ".pace/state.yaml", "ignored\n")
+	writeFile(t, up, "deep/.pace/x", "ignored\n")
 
 	// Relative paths resolve against the project root.
 	src, err := Open(Spec{Name: "up", Path: "up"}, project, t.TempDir(), false, nil)
@@ -209,7 +209,7 @@ func TestOpenErrors(t *testing.T) {
 		{"file not dir", Spec{Name: "up", Path: "file.txt"}, "is not a directory"},
 		{"rev on plain dir", Spec{Name: "up", Path: plain, Rev: "main"}, `target "up": rev "main" set but ` + plain + " is not a git repository"},
 		{"unknown rev", Spec{Name: "up", Path: f.dir, Rev: "no-such-branch"}, `target "up": unknown revision "no-such-branch"`},
-		{"url not fetched", Spec{Name: "remote", URL: "https://example.invalid/r.git"}, `target "remote" is not fetched yet; run ` + "`pacemaker fetch`"},
+		{"url not fetched", Spec{Name: "remote", URL: "https://example.invalid/r.git"}, `target "remote" is not fetched yet; run ` + "`pacemake fetch`"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

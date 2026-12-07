@@ -7,8 +7,8 @@ package dart
 import (
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/lang"
-	"github.com/ryangarber/pacemaker/internal/lang/clike"
+	"github.com/ryangarber/pacemake/internal/lang"
+	"github.com/ryangarber/pacemake/internal/lang/clike"
 )
 
 func init() { lang.Register(Module{}) }

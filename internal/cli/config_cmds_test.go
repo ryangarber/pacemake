@@ -35,7 +35,7 @@ func TestConfigShowAndPath(t *testing.T) {
 		t.Error("show prints the effective config, not the file with its header")
 	}
 	r = pm(t, proj, 0, "config", "path")
-	if r.out != filepath.Join(proj, ".pacemaker", "config.yaml")+"\n" {
+	if r.out != filepath.Join(proj, ".pace", "config.yaml")+"\n" {
 		t.Errorf("path = %q", r.out)
 	}
 	// The project is found from a subdirectory.
@@ -43,7 +43,7 @@ func TestConfigShowAndPath(t *testing.T) {
 	if err := os.MkdirAll(sub, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if r := pm(t, sub, 0, "config", "path"); r.out != filepath.Join(proj, ".pacemaker", "config.yaml")+"\n" {
+	if r := pm(t, sub, 0, "config", "path"); r.out != filepath.Join(proj, ".pace", "config.yaml")+"\n" {
 		t.Errorf("path from subdir = %q", r.out)
 	}
 	// --color keys are highlighted.
@@ -81,7 +81,7 @@ func TestConfigGet(t *testing.T) {
 
 func TestConfigSet(t *testing.T) {
 	proj, _ := project(t)
-	cfgFile := filepath.Join(proj, ".pacemaker", "config.yaml")
+	cfgFile := filepath.Join(proj, ".pace", "config.yaml")
 
 	r := pm(t, proj, 0, "config", "set", "drift.cosmetic", "fail")
 	has(t, "set", r.out, "✓ drift.cosmetic = fail")
@@ -191,7 +191,7 @@ func TestConfigCommandsNeedProject(t *testing.T) {
 		{"config", "show"}, {"config", "set", "a", "b"}, {"target", "list"}, {"filter", "list"},
 	} {
 		r := must(t, 2, append([]string{"-C", empty}, args...)...)
-		has(t, strings.Join(args, " "), r.err, "no .pacemaker/config.yaml found")
+		has(t, strings.Join(args, " "), r.err, "no .pace/config.yaml found")
 	}
 }
 
@@ -272,7 +272,7 @@ func TestTargetCommands(t *testing.T) {
 	}
 
 	// rm removes the target and its cache; removing the default clears it.
-	cache := filepath.Join(proj, ".pacemaker", "cache", "repos", "third")
+	cache := filepath.Join(proj, ".pace", "cache", "repos", "third")
 	write(t, filepath.Join(cache, "x"), "cached")
 	r = pm(t, proj, 0, "target", "remove", "third")
 	has(t, "rm", r.out, "✓ removed target third")

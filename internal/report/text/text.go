@@ -7,10 +7,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ryangarber/pacemaker/internal/marker"
-	"github.com/ryangarber/pacemaker/internal/model"
-	"github.com/ryangarber/pacemaker/internal/report"
-	tu "github.com/ryangarber/pacemaker/internal/textutil"
+	"github.com/ryangarber/pacemake/internal/marker"
+	"github.com/ryangarber/pacemake/internal/model"
+	"github.com/ryangarber/pacemake/internal/report"
+	tu "github.com/ryangarber/pacemake/internal/textutil"
 )
 
 func init() { report.Register(Renderer{}, "txt", "terminal") }
