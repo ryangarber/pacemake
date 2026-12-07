@@ -1,3 +1,9 @@
+## 0.2.0
+
+### Breaking Changes
+
+- rename ([e1c54e9](https://github.com/ryangarber/pacemake/commit/e1c54e9a97aaa57c1b644188fb473e30d5caa326))
+
 ## 0.1.2
 
 ### Bug Fixes
