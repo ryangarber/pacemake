@@ -178,6 +178,9 @@ type repo struct {
 	batch  *catFile
 	cache  map[string][]byte
 	listed []string
+
+	renameMu sync.Mutex
+	renames  map[string]map[string]string // rev → old path → current path
 }
 
 func newRepo(spec Spec, dir, rev string) (*repo, error) {
@@ -325,22 +328,38 @@ func (r *repo) RenamedTo(rev, oldPath string) (string, bool) {
 	if !r.isGit || rev == "" {
 		return "", false
 	}
+	r.renameMu.Lock()
+	defer r.renameMu.Unlock()
+	m, ok := r.renames[rev]
+	if !ok {
+		m = r.renamesSince(rev)
+		if r.renames == nil {
+			r.renames = map[string]map[string]string{}
+		}
+		r.renames[rev] = m
+	}
+	p, ok := m[oldPath]
+	return p, ok
+}
+
+// renamesSince maps the old paths of files renamed after rev to their
+// current ones. It is empty when git cannot tell.
+func (r *repo) renamesSince(rev string) map[string]string {
+	m := map[string]string{}
 	out, err := git(r.dir, "diff", "--name-status", "-M", "-z", "--relative", rev, r.currentRev())
 	if err != nil {
-		return "", false
+		return m
 	}
 	f := strings.Split(out, "\x00")
 	for i := 0; i < len(f); i++ {
 		if strings.HasPrefix(f[i], "R") && i+2 < len(f) {
-			if f[i+1] == oldPath {
-				return f[i+2], true
-			}
+			m[f[i+1]] = f[i+2]
 			i += 2
 		} else if f[i] != "" && len(f[i]) <= 4 && i+1 < len(f) {
 			i++ // status + one path
 		}
 	}
-	return "", false
+	return m
 }
 
 func (r *repo) Commits(rev, p string, limit int) ([]Commit, error) {

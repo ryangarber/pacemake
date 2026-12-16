@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/ryangarber/pacemake/internal/config"
@@ -43,6 +44,7 @@ type Engine struct {
 	problems []marker.Problem
 	scanned  bool
 	ctx      []*linkCtx
+	memo     *memo // set during Analyze
 }
 
 // linkCtx keeps resolution data needed for accept.
@@ -53,7 +55,7 @@ type linkCtx struct {
 	Snippet   []byte
 	FileHash  string
 	Hash      string
-	NormHash  string
+	NormHash  string // empty when not needed for classification
 	LocalHash string
 	Resolved  bool
 }
@@ -280,18 +282,27 @@ func (e *Engine) Analyze(opts Options) (*model.Report, error) {
 	if rep.Title == "" {
 		rep.Title = "pacemake report — " + rep.Project
 	}
-	e.ctx = nil
+	e.memo = &memo{}
+	defer func() { e.memo = nil }()
+	var jobs []func() *linkCtx
 	for _, b := range blocks {
 		keys := e.refKeys(b)
+		localHash := sync.OnceValue(func() string { return e.localHash(b) })
 		for i, rs := range b.Refs {
 			r := rs.Ref.WithTarget(def)
 			if len(only) > 0 && !only[r.Target] {
 				continue
 			}
-			lc := e.resolve(b, rs, r, keys[i], opts)
-			e.ctx = append(e.ctx, lc)
-			rep.Links = append(rep.Links, lc.L)
+			// Open targets up front: Source is only safe for concurrent use
+			// once a target is memoised. resolve reports any error.
+			_, _ = e.Source(r.Target)
+			jobs = append(jobs, func() *linkCtx { return e.resolve(b, rs, r, keys[i], localHash, opts) })
 		}
+	}
+	e.ctx = make([]*linkCtx, len(jobs))
+	parallel(len(jobs), func(i int) { e.ctx[i] = jobs[i]() })
+	for _, lc := range e.ctx {
+		rep.Links = append(rep.Links, lc.L)
 	}
 	rep.Todos = e.resolveTodos(rep.Links, def, only)
 	if opts.Coverage {
@@ -362,17 +373,16 @@ func (e *Engine) locateRef(r ref.Ref) model.TodoRef {
 	if err != nil {
 		return set(model.Missing, "file %s not found in %s", r.Path, r.Target)
 	}
-	lines := diff.SplitLines(string(cur))
+	file := e.memo.upstreamFile(r.Target, r.Path, cur)
+	lines := file.lines
 	switch r.Kind() {
 	case "file":
 		tr.Range = ref.Range{Start: 1, End: len(lines)}
 	case "symbol":
-		language := lang.ForPath(r.Path)
-		sp, ok := language.(lang.SymbolProvider)
-		if !ok {
-			return set(model.Error, "language module %q cannot resolve symbols", language.ID())
+		if file.symbols == nil {
+			return set(model.Error, "language module %q cannot resolve symbols", lang.ForPath(r.Path).ID())
 		}
-		sym, ok := lang.FindSymbol(sp.Symbols(cur), r.Symbol)
+		sym, ok := lang.FindSymbol(file.symbols(), r.Symbol)
 		if !ok {
 			return set(model.Missing, "symbol %s not found in %s", r.Symbol, r.Path)
 		}
@@ -464,11 +474,10 @@ func (e *Engine) localHash(b marker.Block) string {
 	if b.Kind == marker.KindSkip {
 		return ""
 	}
-	content, err := os.ReadFile(filepath.Join(e.Root, filepath.FromSlash(b.File)))
+	lines, err := e.memo.localLines(e.Root, b.File)
 	if err != nil {
 		return ""
 	}
-	lines := diff.SplitLines(string(content))
 	r := ref.Range{Start: b.Start, End: min(b.End, len(lines))}
 	if b.Kind == marker.KindFile {
 		// Exclude marker lines so editing the marker itself isn't a change.
@@ -483,14 +492,16 @@ func (e *Engine) localHash(b marker.Block) string {
 	return state.Hash(normalize(b.File, joinLines(lines, r)))
 }
 
-func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key string, opts Options) *linkCtx {
+// resolve locates one link upstream and classifies its drift. Analyze calls
+// it from several goroutines, so it must not modify the engine.
+func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key string, localHash func() string, opts Options) *linkCtx {
 	l := &model.Link{
 		Block: b.ID, Kind: b.Kind, LocalFile: b.File, LocalStart: b.Start, LocalEnd: b.End,
 		MarkerLine: rs.Line, Note: b.Note, Tags: b.Tags,
 		Key: key, Ref: r.String(), RefKind: r.Kind(), Target: r.Target, Path: r.Path, Current: r.Path,
 		Symbol: r.Symbol, Language: lang.ForPath(r.Path).ID(),
 	}
-	lc := &linkCtx{L: l, Block: b, Site: rs, LocalHash: e.localHash(b)}
+	lc := &linkCtx{L: l, Block: b, Site: rs, LocalHash: localHash()}
 	base := e.State.Get(b.ID, key)
 	if base != nil {
 		l.Baseline = &model.Baseline{Revision: base.Revision, Path: base.Path, Range: base.Range,
@@ -520,8 +531,9 @@ func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key strin
 	if err != nil {
 		return fail(model.Missing, "file %s not found in %s", path, r.Target)
 	}
-	lines := diff.SplitLines(string(cur))
-	lc.FileHash = state.Hash(cur)
+	file := e.memo.upstreamFile(r.Target, path, cur)
+	lines := file.lines
+	lc.FileHash = file.hash
 	language := lang.ForPath(path)
 
 	var rng ref.Range
@@ -529,11 +541,10 @@ func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key strin
 	case "file":
 		rng = ref.Range{Start: 1, End: len(lines)}
 	case "symbol":
-		sp, ok := language.(lang.SymbolProvider)
-		if !ok {
+		if file.symbols == nil {
 			return fail(model.Error, "language module %q cannot resolve symbols", language.ID())
 		}
-		syms := sp.Symbols(cur)
+		syms := file.symbols()
 		sym, ok := lang.FindSymbol(syms, r.Symbol)
 		if !ok {
 			if base != nil {
@@ -553,7 +564,7 @@ func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key strin
 			if base.Range != r.Lines && base.Path == r.Path {
 				// Marker was re-pointed by hand since accept: if it doesn't
 				// match where the old content went, it's a new mapping.
-				mapped, ok, _ := e.relocate(src, base, b.ID, lines)
+				mapped, ok, _ := e.relocate(src, base, b.ID, path, lines)
 				if !ok || mapped != r.Lines {
 					l.Status, l.Detail = model.New, "reference changed since last accept"
 					lc.Snippet = joinLines(lines, clampRange(r.Lines, len(lines)))
@@ -562,7 +573,7 @@ func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key strin
 					return lc
 				}
 			}
-			mapped, ok, how := e.relocate(src, base, b.ID, lines)
+			mapped, ok, how := e.relocate(src, base, b.ID, path, lines)
 			if !ok {
 				return fail(model.Missing, "the referenced lines were removed upstream (%s)", how)
 			}
@@ -575,7 +586,9 @@ func (e *Engine) resolve(b marker.Block, rs marker.RefSite, r ref.Ref, key strin
 	l.Range = rng
 	lc.Snippet = joinLines(lines, rng)
 	lc.Hash = state.Hash(lc.Snippet)
-	lc.NormHash = state.Hash(normalize(path, lc.Snippet))
+	if base == nil || lc.Hash != base.Hash { // else Accept computes it
+		lc.NormHash = state.Hash(normalize(path, lc.Snippet))
+	}
 	lc.Resolved = true
 
 	// Suggest an updated reference when lines moved or the file was renamed.
@@ -644,13 +657,15 @@ func clampRange(r ref.Range, n int) ref.Range {
 	return r
 }
 
-// relocate maps a baseline range to the current file. It prefers an exact
+// relocate maps a baseline range to the current file, whose path and lines
+// are curPath and cur. It prefers an exact
 // diff against the baseline revision of the file; otherwise it searches for
 // the snapshot content.
-func (e *Engine) relocate(src source.Source, base *state.Baseline, block string, cur []string) (ref.Range, bool, string) {
-	if old, err := src.ReadFileAt(base.Revision, base.Path); err == nil && state.Hash(old) == base.FileHash {
-		ol := diff.SplitLines(string(old))
-		s, en, ok := diff.MapRange(diff.Lines(ol, cur), len(ol), len(cur), base.Range.Start, base.Range.End)
+func (e *Engine) relocate(src source.Source, base *state.Baseline, block, curPath string, cur []string) (ref.Range, bool, string) {
+	k := fileKey{src.Name(), base.Revision, base.Path}
+	if old := e.memo.baselineFile(src, k); old.err == nil && old.hash == base.FileHash {
+		edits := e.memo.diffLines(editKey{k, curPath}, old.lines, cur)
+		s, en, ok := diff.MapRange(edits, len(old.lines), len(cur), base.Range.Start, base.Range.End)
 		return ref.Range{Start: s, End: en}, ok, "diff from " + short(base.Revision)
 	}
 	snap, err := e.State.Snapshot(block, base.Ref)
@@ -764,7 +779,7 @@ func (e *Engine) explain(lc *linkCtx, base *state.Baseline, language lang.Langua
 	}
 	if opts.Commits {
 		if src, err := e.Source(l.Target); err == nil {
-			if cs, err := src.Commits(base.Revision, l.Current, e.Cfg.Drift.MaxCommits); err == nil {
+			if cs, err := e.memo.commitLog(src, base.Revision, l.Current, e.Cfg.Drift.MaxCommits); err == nil {
 				l.Commits = cs
 			}
 		}
@@ -821,6 +836,9 @@ func (e *Engine) Accept(sel Selector, rewrite bool) ([]*model.Link, error) {
 			continue
 		}
 		rng := l.Range
+		if lc.NormHash == "" {
+			lc.NormHash = state.Hash(normalize(l.Current, lc.Snippet))
+		}
 		b := &state.Baseline{
 			Ref: l.Key, Target: l.Target, Path: l.Current, Symbol: l.Symbol, Range: rng,
 			Revision: l.Revision, FileHash: lc.FileHash, Hash: lc.Hash, NormHash: lc.NormHash,

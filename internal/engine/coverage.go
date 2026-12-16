@@ -119,8 +119,8 @@ func (e *Engine) coverage(name string, links []*model.Link, todos []*model.Todo)
 		if !gap.IsZero() {
 			fc.Uncovered = append(fc.Uncovered, gap)
 		}
-		if sp, ok := language.(lang.SymbolProvider); ok {
-			for _, s := range sp.Symbols(content) {
+		if file := e.memo.upstreamFile(name, f, content); file.symbols != nil {
+			for _, s := range file.symbols() {
 				if s.Container {
 					continue
 				}
