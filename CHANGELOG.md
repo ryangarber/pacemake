@@ -1,3 +1,9 @@
+## 0.2.1
+
+### Performance Improvements
+
+- add concurrency, memoization ([9d839ec](https://github.com/ryangarber/pacemake/commit/9d839ec4fa884c73d93a2c2680afe7147e332431))
+
 ## 0.2.0
 
 ### Breaking Changes
